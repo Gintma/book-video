@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables="[{&quot;id&quot;:&quot;rippleFrom&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Source image&quot;,&quot;default&quot;:&quot;assets/images/album_temp_1784652843.PNG&quot;},{&quot;id&quot;:&quot;rippleTo&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Target image&quot;,&quot;default&quot;:&quot;assets/images/scene-01.jpg&quot;},{&quot;id&quot;:&quot;canvasWidth&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;Canvas width&quot;,&quot;default&quot;:1080},{&quot;id&quot;:&quot;canvasHeight&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;Canvas height&quot;,&quot;default&quot;:1920},{&quot;id&quot;:&quot;coverWidth&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;Cover width&quot;,&quot;default&quot;:760},{&quot;id&quot;:&quot;coverHeight&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;Cover height&quot;,&quot;default&quot;:1160}]">
+  <head>
+    <meta charset="UTF-8">
+  </head>
+  <body>
+    <template id="ripple-waves-template">
+      <style>
+        #root { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+        .ripple-stage { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+        .ripple-frame { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+        .ripple-output { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+        .ripple-source { display: none; }
+      </style>
+      <div data-hf-id="hf-2pw2" id="root" data-composition-id="ripple-waves" data-start="0" data-width="1080" data-height="1920" data-duration="1.1">
+        <div data-hf-id="hf-hubz" class="ripple-stage">
+          <img data-hf-id="hf-0z7n" id="ripple-waves-from" class="ripple-source" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiPjwvc3ZnPg==" alt="">
+          <img data-hf-id="hf-rdzq" id="ripple-waves-to" class="ripple-source" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiPjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMDAiLz48L3N2Zz4=" alt="">
+          <div data-hf-id="hf-no27" id="ripple-waves-frame" class="ripple-frame">
+            <img data-hf-id="hf-3cty" id="ripple-waves-output" class="ripple-output" src="data:image/gif;base64,R0lGODlhAQABAIAAAAMDA////ywAAAAAAQABAAACAUwAOw==" alt="" data-layout-allow-overflow="">
+          </div>
+        </div>
+      </div>
+      <script>
+        window.__timelines = window.__timelines || {};
+        var rippleOutput = document.querySelector("#ripple-waves-output");
+        var rippleFromImage = document.querySelector("#ripple-waves-from");
+        var rippleToImage = document.querySelector("#ripple-waves-to");
+        var rippleRoot = document.querySelector("#root");
+        var rippleHost = rippleRoot.parentElement;
+        var rippleHostData = rippleHost ? rippleHost.dataset : {};
+        var rippleVariables = window.__hyperframes && window.__hyperframes.getVariables
+          ? window.__hyperframes.getVariables()
+          : {};
+        var rippleWidth = Math.max(1, Math.round(Number(rippleHostData.rippleWidth || rippleVariables.canvasWidth) || 1080));
+        var rippleHeight = Math.max(1, Math.round(Number(rippleHostData.rippleHeight || rippleVariables.canvasHeight) || 1920));
+        var rippleCoverWidth = Math.max(1, Math.round(Number(rippleHostData.rippleCoverWidth || rippleVariables.coverWidth) || 760));
+        var rippleCoverHeight = Math.max(1, Math.round(Number(rippleHostData.rippleCoverHeight || rippleVariables.coverHeight) || 1160));
+        var rippleFromSource = rippleHostData.rippleFrom || rippleVariables.rippleFrom;
+        var rippleToSource = rippleHostData.rippleTo || rippleVariables.rippleTo;
+        if (rippleFromSource) rippleFromImage.src = rippleFromSource;
+        if (rippleToSource) rippleToImage.src = rippleToSource;
+        rippleRoot.style.width = rippleWidth + "px";
+        rippleRoot.style.height = rippleHeight + "px";
+        var rippleOutputCanvas = document.createElement("canvas");
+        rippleOutputCanvas.width = rippleWidth;
+        rippleOutputCanvas.height = rippleHeight;
+        var rippleOutputContext = rippleOutputCanvas.getContext("2d", {alpha: false});
+        var rippleRenderCanvas = document.createElement("canvas");
+        rippleRenderCanvas.width = rippleWidth;
+        rippleRenderCanvas.height = rippleHeight;
+        var rippleGl = rippleRenderCanvas.getContext("webgl", {
+          alpha: false,
+          antialias: false,
+          preserveDrawingBuffer: true,
+        });
+        var rippleState = {progress: 0};
+        var rippleReady = false;
+        var rippleLoadedKey = "";
+        var rippleFromTexture = null;
+        var rippleToTexture = null;
+        var rippleProgram = null;
+        var rippleProgressLocation = null;
+        var rippleFromLocation = null;
+        var rippleToLocation = null;
+        function rippleCompileShader(type, source) {
+          var shader = rippleGl.createShader(type);
+          rippleGl.shaderSource(shader, source);
+          rippleGl.compileShader(shader);
+          if (!rippleGl.getShaderParameter(shader, rippleGl.COMPILE_STATUS)) {
+            console.warn("Ripple shader compilation failed", rippleGl.getShaderInfoLog(shader));
+            rippleGl.deleteShader(shader);
+            return null;
+          }
+          return shader;
+        }
+        function rippleDrawImageCover(context, image, x, y, targetWidth, targetHeight) {
+          var sourceAspect = image.naturalWidth / image.naturalHeight;
+          var targetAspect = targetWidth / targetHeight;
+          var sourceX = 0;
+          var sourceY = 0;
+          var sourceWidth = image.naturalWidth;
+          var sourceHeight = image.naturalHeight;
+          if (sourceAspect > targetAspect) {
+            sourceWidth = image.naturalHeight * targetAspect;
+            sourceX = (image.naturalWidth - sourceWidth) / 2;
+          } else {
+            sourceHeight = image.naturalWidth / targetAspect;
+            sourceY = (image.naturalHeight - sourceHeight) / 2;
+          }
+          context.drawImage(
+            image,
+            sourceX,
+            sourceY,
+            sourceWidth,
+            sourceHeight,
+            x,
+            y,
+            targetWidth,
+            targetHeight,
+          );
+        }
+        function rippleCreateCoverFrame() {
+          var canvas = document.createElement("canvas");
+          canvas.width = rippleWidth;
+          canvas.height = rippleHeight;
+          var context = canvas.getContext("2d", {alpha: false});
+          context.fillStyle = "#131712";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.save();
+          context.globalAlpha = 0.78;
+          context.filter = "blur(34px) saturate(0.74) brightness(0.56)";
+          var backdropPadding = Math.round(Math.max(rippleWidth, rippleHeight) * 0.047);
+          rippleDrawImageCover(
+            context,
+            rippleFromImage,
+            -backdropPadding,
+            -backdropPadding,
+            rippleWidth + backdropPadding * 2,
+            rippleHeight + backdropPadding * 2,
+          );
+          context.restore();
+          context.fillStyle = "rgba(5, 7, 6, 0.16)";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          var coverWidth = rippleCoverWidth;
+          var coverHeight = rippleCoverHeight;
+          var coverX = (rippleWidth - coverWidth) / 2;
+          var coverY = (rippleHeight - coverHeight) / 2;
+          context.save();
+          context.shadowColor = "rgba(0, 0, 0, 0.56)";
+          context.shadowBlur = 70;
+          context.shadowOffsetY = 30;
+          rippleDrawImageCover(context, rippleFromImage, coverX, coverY, coverWidth, coverHeight);
+          context.restore();
+          context.strokeStyle = "rgba(244, 241, 232, 0.58)";
+          context.lineWidth = 3;
+          context.strokeRect(coverX + 1.5, coverY + 1.5, coverWidth - 3, coverHeight - 3);
+          return canvas;
+        }
+        function rippleCreateSceneFrame() {
+          var canvas = document.createElement("canvas");
+          canvas.width = rippleWidth;
+          canvas.height = rippleHeight;
+          var context = canvas.getContext("2d", {alpha: false});
+          rippleDrawImageCover(context, rippleToImage, 0, 0, canvas.width, canvas.height);
+          context.fillStyle = "rgba(7, 13, 10, 0.28)";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          var topShadeEnd = rippleHeight * 0.27;
+          var topShade = context.createLinearGradient(0, 0, 0, topShadeEnd);
+          topShade.addColorStop(0, "rgba(3, 6, 5, 0.42)");
+          topShade.addColorStop(1, "rgba(3, 6, 5, 0)");
+          context.fillStyle = topShade;
+          context.fillRect(0, 0, canvas.width, topShadeEnd);
+          var bottomShadeStart = rippleHeight * 0.66;
+          var bottomShade = context.createLinearGradient(0, bottomShadeStart, 0, rippleHeight);
+          bottomShade.addColorStop(0, "rgba(3, 6, 5, 0)");
+          bottomShade.addColorStop(1, "rgba(3, 6, 5, 0.56)");
+          context.fillStyle = bottomShade;
+          context.fillRect(0, bottomShadeStart, canvas.width, rippleHeight - bottomShadeStart);
+          return canvas;
+        }
+        function rippleCreateTexture(source) {
+          var texture = rippleGl.createTexture();
+          rippleGl.bindTexture(rippleGl.TEXTURE_2D, texture);
+          rippleGl.texParameteri(rippleGl.TEXTURE_2D, rippleGl.TEXTURE_WRAP_S, rippleGl.CLAMP_TO_EDGE);
+          rippleGl.texParameteri(rippleGl.TEXTURE_2D, rippleGl.TEXTURE_WRAP_T, rippleGl.CLAMP_TO_EDGE);
+          rippleGl.texParameteri(rippleGl.TEXTURE_2D, rippleGl.TEXTURE_MIN_FILTER, rippleGl.LINEAR);
+          rippleGl.texParameteri(rippleGl.TEXTURE_2D, rippleGl.TEXTURE_MAG_FILTER, rippleGl.LINEAR);
+          rippleGl.pixelStorei(rippleGl.UNPACK_FLIP_Y_WEBGL, true);
+          rippleGl.texImage2D(
+            rippleGl.TEXTURE_2D,
+            0,
+            rippleGl.RGBA,
+            rippleGl.RGBA,
+            rippleGl.UNSIGNED_BYTE,
+            source,
+          );
+          return texture;
+        }
+        function rippleEaseInOut(progress) {
+          return progress < 0.5
+            ? 2 * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        }
+        function rippleRender() {
+          if (!rippleReady || !rippleGl) return;
+          var progress = rippleEaseInOut(Math.min(1, Math.max(0, rippleState.progress)));
+          rippleGl.viewport(0, 0, rippleWidth, rippleHeight);
+          rippleGl.clearColor(0, 0, 0, 1);
+          rippleGl.clear(rippleGl.COLOR_BUFFER_BIT);
+          rippleGl.useProgram(rippleProgram);
+          rippleGl.activeTexture(rippleGl.TEXTURE0);
+          rippleGl.bindTexture(rippleGl.TEXTURE_2D, rippleFromTexture);
+          rippleGl.uniform1i(rippleFromLocation, 0);
+          rippleGl.activeTexture(rippleGl.TEXTURE1);
+          rippleGl.bindTexture(rippleGl.TEXTURE_2D, rippleToTexture);
+          rippleGl.uniform1i(rippleToLocation, 1);
+          rippleGl.uniform1f(rippleProgressLocation, progress);
+          rippleGl.drawArrays(rippleGl.TRIANGLE_STRIP, 0, 4);
+          rippleGl.finish();
+          rippleOutputContext.drawImage(rippleRenderCanvas, 0, 0, rippleWidth, rippleHeight);
+          var rippleFrameSource = rippleOutputCanvas.toDataURL("image/jpeg", 0.94);
+          rippleOutput.src = rippleFrameSource;
+        }
+        function rippleUploadTextures() {
+          var sourceKey = rippleFromImage.currentSrc + "|" + rippleToImage.currentSrc;
+          if (
+            !rippleGl ||
+            rippleFromImage.naturalWidth <= 1 ||
+            rippleToImage.naturalWidth <= 1 ||
+            sourceKey === rippleLoadedKey
+          ) return;
+          rippleLoadedKey = sourceKey;
+          rippleFromTexture = rippleCreateTexture(rippleCreateCoverFrame());
+          rippleToTexture = rippleCreateTexture(rippleCreateSceneFrame());
+          rippleReady = true;
+          rippleRender();
+        }
+        if (rippleGl) {
+          var rippleVertexSource = [
+            "attribute vec2 aPosition;",
+            "varying vec2 vUv;",
+            "void main(){",
+            "  vUv = aPosition * 0.5 + 0.5;",
+            "  gl_Position = vec4(aPosition, 0.0, 1.0);",
+            "}",
+          ].join(" ");
+          var rippleFragmentSource = [
+            "precision highp float;",
+            "varying vec2 vUv;",
+            "uniform sampler2D uFrom;",
+            "uniform sampler2D uTo;",
+            "uniform float uProgress;",
+            "void main(){",
+            "  vec2 centered = vUv - 0.5;",
+            "  float distanceFromDrop = length(centered);",
+            "  vec2 direction = normalize(centered + 0.001);",
+            "  float fromAmplitude = uProgress * 0.04;",
+            "  float fromWaveOne = exp(sin(distanceFromDrop * 25.0 - uProgress * 12.0) - 1.0);",
+            "  float fromWaveTwo = exp(sin(distanceFromDrop * 50.0 - uProgress * 18.0) - 1.0) * 0.5;",
+            "  vec2 fromUv = clamp(vUv + direction * (fromWaveOne + fromWaveTwo) * fromAmplitude, vec2(0.002), vec2(0.998));",
+            "  float toAmplitude = (1.0 - uProgress) * 0.04;",
+            "  float toWaveOne = exp(sin(distanceFromDrop * 25.0 + uProgress * 12.0) - 1.0);",
+            "  float toWaveTwo = exp(sin(distanceFromDrop * 50.0 + uProgress * 18.0) - 1.0) * 0.5;",
+            "  vec2 toUv = clamp(vUv - direction * (toWaveOne + toWaveTwo) * toAmplitude, vec2(0.002), vec2(0.998));",
+            "  vec4 fromColor = texture2D(uFrom, fromUv);",
+            "  vec4 toColor = texture2D(uTo, toUv);",
+            "  float peak = fromWaveOne * uProgress;",
+            "  vec3 tint = vec3(0.9, 0.95, 1.0) * peak * 0.1;",
+            "  gl_FragColor = vec4(mix(fromColor.rgb + tint, toColor.rgb, uProgress), 1.0);",
+            "}",
+          ].join(" ");
+          var rippleVertexShader = rippleCompileShader(rippleGl.VERTEX_SHADER, rippleVertexSource);
+          var rippleFragmentShader = rippleCompileShader(rippleGl.FRAGMENT_SHADER, rippleFragmentSource);
+          if (rippleVertexShader && rippleFragmentShader) {
+            rippleProgram = rippleGl.createProgram();
+            rippleGl.attachShader(rippleProgram, rippleVertexShader);
+            rippleGl.attachShader(rippleProgram, rippleFragmentShader);
+            rippleGl.linkProgram(rippleProgram);
+            var ripplePositionBuffer = rippleGl.createBuffer();
+            rippleGl.bindBuffer(rippleGl.ARRAY_BUFFER, ripplePositionBuffer);
+            rippleGl.bufferData(
+              rippleGl.ARRAY_BUFFER,
+              new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+              rippleGl.STATIC_DRAW,
+            );
+            var ripplePositionLocation = rippleGl.getAttribLocation(rippleProgram, "aPosition");
+            rippleGl.enableVertexAttribArray(ripplePositionLocation);
+            rippleGl.vertexAttribPointer(ripplePositionLocation, 2, rippleGl.FLOAT, false, 0, 0);
+            rippleProgressLocation = rippleGl.getUniformLocation(rippleProgram, "uProgress");
+            rippleFromLocation = rippleGl.getUniformLocation(rippleProgram, "uFrom");
+            rippleToLocation = rippleGl.getUniformLocation(rippleProgram, "uTo");
+          }
+        }
+        rippleFromImage.addEventListener("load", rippleUploadTextures);
+        rippleToImage.addEventListener("load", rippleUploadTextures);
+        rippleUploadTextures();
+        var rippleTimeline = gsap.timeline({paused: true});
+        rippleTimeline.fromTo(
+          "#ripple-waves-frame",
+          {opacity: 0},
+          {opacity: 1, duration: 0.06, ease: "sine.out"},
+          0,
+        );
+        rippleTimeline.fromTo(
+          rippleState,
+          {progress: 0},
+          {progress: 1, duration: 1.1, ease: "none", onUpdate: rippleRender},
+          0,
+        );
+        rippleTimeline.to(
+          "#ripple-waves-frame",
+          {opacity: 0, duration: 0.12, ease: "sine.inOut"},
+          0.98,
+        );
+        window.__timelines["ripple-waves"] = rippleTimeline;
+      </script>
+    </template>
+  </body>
+</html>

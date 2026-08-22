@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "slug": "episode",
+  "script": "input/script.txt",
+  "title": "图片短视频",
+  "format": {
+    "preset": "vertical-9x16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "copyRules": {
+    "omitTitleAndAuthor": true,
+    "requireTitleAnnouncement": true,
+    "omitTitleOutsideAnnouncement": true,
+    "omitAuthor": true
+  },
+  "style": {
+    "background": "#0b0d0c",
+    "foreground": "#f4f1e8",
+    "accent": "#d9e3d6",
+    "secondary": "#8d9d92",
+    "captionBottom": 280
+  },
+  "literary": {
+    "author": "作者名",
+    "signature": "书摘",
+    "introLine": "在安静里，听见自己",
+    "introKeyword": "独处",
+    "introVideo": "assets/video/bg.mp4",
+    "rippleTexture": "",
+    "coverImages": [],
+    "coverTimingMode": "last-slow",
+    "introDurationMs": 4600,
+    "transitionMs": 600,
+    "showTranslation": true
+  },
+  "voice": {
+    "model": "speech-2.8-hd",
+    "voiceId": "moss_audio_890433a9-8506-11f1-940c-2e7c7f47684d",
+    "speed": 1,
+    "volume": 1,
+    "pitch": 0,
+    "emotion": "neutral"
+  },
+  "audio": {
+    "narration": "assets/audio/narration.mp3",
+    "bgm": "input/bgm.m4a",
+    "bgmVolume": 0.16,
+    "waterDrop": "input/drop.mp3",
+    "waterDropVolume": 0.16,
+    "coverSwitch": "input/gear.mp3",
+    "coverSwitchVolume": 0.32
+  },
+  "captions": {
+    "sentencePerPage": true,
+    "stripPunctuation": true,
+    "singleLine": true,
+    "maxCharactersPerPage": 16,
+    "maxTranslationCharactersPerPage": 52
+  }
+}

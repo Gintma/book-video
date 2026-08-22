@@ -1,0 +1,4 @@
+interface:
+  display_name: "Book Video"
+  short_description: "生成带旁白 时间戳 双语字幕 场景图片和特效的文学视频"
+  default_prompt: "使用 $book-video 制作《书名》的 3:4 文学图片视频。"

@@ -1,0 +1,56 @@
+{
+  "name": "book-video",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    ".env.example",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "README.md",
+    "assets/fonts/",
+    "compositions/ripple-waves.html",
+    "data/episode.example.json",
+    "hyperframes.json",
+    "meta.json",
+    "scripts/",
+    "skills/book-video/",
+    "src/",
+    "test/"
+  ],
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "install:skill": "node scripts/install-skill.mjs",
+    "init:project": "node scripts/init-project.mjs",
+    "dev": "npx --yes hyperframes@0.7.72 preview",
+    "demo": "node scripts/create-demo.mjs",
+    "voice": "node scripts/generate-voice.mjs",
+    "plan": "node scripts/plan-scenes.mjs",
+    "images": "node scripts/fetch-images.mjs",
+    "compose": "node scripts/build-composition.mjs",
+    "migrate": "node scripts/migrate-project.mjs",
+    "archive": "node scripts/archive-episode.mjs",
+    "audit:assets": "node scripts/audit-assets.mjs",
+    "clean": "node scripts/clean-project.mjs",
+    "pipeline": "node scripts/run-pipeline.mjs",
+    "validate:project": "node scripts/validate-project.mjs",
+    "validate:copy": "node scripts/validate-copy.mjs",
+    "verify:composition": "node scripts/verify-composition.mjs",
+    "verify:output": "node scripts/verify-output.mjs",
+    "smoke:clean": "node scripts/smoke-clean.mjs",
+    "check": "npm run validate:project && npm run validate:copy && npm run verify:composition && npx --yes hyperframes@0.7.72 check",
+    "render:preview": "node scripts/render-video.mjs --quality draft",
+    "render": "node scripts/render-video.mjs --quality high",
+    "test": "node --test test/*.test.mjs",
+    "publish": "npx --yes hyperframes@0.7.72 publish"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "gsap": "3.14.2",
+    "parse5": "7.2.1"
+  }
+}
