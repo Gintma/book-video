@@ -12,8 +12,8 @@ BookVideo 是一套面向文学、书籍和情绪共鸣内容的图片视频生�
 
 - Node.js 22 或更高版本
 - FFmpeg 和 ffprobe
-- MiniMax API Key，用于生成旁白和时间戳
-- Pexels API Key，用于获取场景图片
+- MiniMax API Key（付费，但很便宜的），用于生成旁白和时间戳
+- Pexels（免费） API Key，用于获取场景图片
 - Codex，仅在使用 `$book-video` 自动工作流时需要
 
 先检查本机环境：
